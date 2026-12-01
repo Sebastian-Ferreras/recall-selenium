@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Recall.Application.Interfaces;
 using Recall.Infrastructure.Persistence;
 using Recall.Infrastructure.Repositories;
+using Recall.Infrastructure.Security;
 
 namespace Recall.Infrastructure;
 
@@ -17,6 +18,8 @@ public static class DependencyInjection
 
         services.AddScoped<IDeckRepository, DeckRepository>();
         services.AddScoped<ICardRepository, CardRepository>();
+
+        services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 
         return services;
     }
