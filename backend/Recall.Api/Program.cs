@@ -12,15 +12,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication();
 builder.Services.AddApplicationServices();
 
-var corsOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("Frontend", policy => policy
-        .WithOrigins(corsOrigins)
-        .AllowAnyHeader()
-        .AllowAnyMethod());
-});
+builder.Services.AddFrontendCors(builder.Configuration);
 
 // la ruta es relativa a backend/Recall.Api porque el frontend vive fuera del proyecto
 var frontendPath = builder.Configuration["Frontend:Path"];
@@ -43,7 +35,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("Frontend");
+app.UseCors(CorsExtensions.FrontendPolicy);
 app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = frontendProvider });
 app.UseStaticFiles(new StaticFileOptions { FileProvider = frontendProvider });
 app.UseAuthentication();
