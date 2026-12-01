@@ -7,7 +7,7 @@ public class BcryptPasswordHasher : IPasswordHasher
 {
     private const int WorkFactor = 12;
 
-    // La variante Enhanced aplica SHA-384 antes de bcrypt: bcrypt ignora todo lo que pasa de 72 bytes y las contrasenas llegan a 100 caracteres
+    // Enhanced aplica SHA-384 antes porque bcrypt ignora lo que pasa de 72 bytes
     public string Hash(string password) =>
         BCrypt.Net.BCrypt.EnhancedHashPassword(password, WorkFactor);
 
