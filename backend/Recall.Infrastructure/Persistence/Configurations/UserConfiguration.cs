@@ -10,7 +10,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.HasKey(u => u.Id);
 
-        // SQLite compara en binario por defecto: NOCASE hace unico el usuario sin distinguir mayusculas
+        // SQLite compara en binario por defecto y NOCASE ignora las mayusculas
         builder.Property(u => u.UserName)
             .IsRequired()
             .HasMaxLength(50)
