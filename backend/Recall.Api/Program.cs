@@ -1,8 +1,6 @@
 using Microsoft.Extensions.FileProviders;
 using Recall.Api.Extensions;
 using Recall.Api.Middleware;
-using Recall.Application.Interfaces;
-using Recall.Application.Services;
 using Recall.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,9 +10,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSwaggerWithBearer();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication();
-builder.Services.AddScoped<IDeckService, DeckService>();
-builder.Services.AddScoped<ICardService, CardService>();
-builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddApplicationServices();
 
 var corsOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
 
