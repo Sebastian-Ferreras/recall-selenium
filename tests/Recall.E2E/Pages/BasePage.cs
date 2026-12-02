@@ -46,6 +46,15 @@ public abstract class BasePage(IWebDriver driver, TestSettings settings)
         })!.Click();
     }
 
+    protected void ClickCss(string selector)
+    {
+        Wait.Until(d =>
+        {
+            var element = d.FindElements(By.CssSelector(selector)).FirstOrDefault();
+            return element is { Displayed: true, Enabled: true } ? element : null;
+        })!.Click();
+    }
+
     protected string TextOf(string id) => WaitVisible(id).Text;
 
     // Un error oculto devuelve cadena vacia y no espera
