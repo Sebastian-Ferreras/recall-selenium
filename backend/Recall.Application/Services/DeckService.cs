@@ -19,13 +19,14 @@ public class DeckService(IDeckRepository repository) : IDeckService
         return deck?.ToDto();
     }
 
-    public async Task<DeckDto> CreateAsync(CreateDeckRequest request, CancellationToken ct = default)
+    public async Task<DeckDto> CreateAsync(CreateDeckRequest request, int userId, CancellationToken ct = default)
     {
         var deck = new Deck
         {
             Name = request.Name.Trim(),
             Description = NormalizeDescription(request.Description),
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            UserId = userId
         };
 
         await repository.AddAsync(deck, ct);

@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Recall.Api.Extensions;
 using Recall.Application.DTOs;
 using Recall.Application.Interfaces;
 
 namespace Recall.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/decks")]
 public class DecksController(IDeckService service) : ControllerBase
 {
@@ -29,7 +32,7 @@ public class DecksController(IDeckService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<DeckDto>> Create(CreateDeckRequest request, CancellationToken ct)
     {
-        var deck = await service.CreateAsync(request, ct);
+        var deck = await service.CreateAsync(request, User.GetUserId(), ct);
         return CreatedAtAction(nameof(GetById), new { id = deck.Id }, deck);
     }
 

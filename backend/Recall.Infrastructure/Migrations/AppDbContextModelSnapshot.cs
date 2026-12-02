@@ -64,7 +64,12 @@ namespace Recall.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Decks");
                 });
@@ -109,7 +114,23 @@ namespace Recall.Infrastructure.Migrations
 
             modelBuilder.Entity("Recall.Domain.Entities.Deck", b =>
                 {
+                    b.HasOne("Recall.Domain.Entities.User", "User")
+                        .WithMany("Decks")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Recall.Domain.Entities.Deck", b =>
+                {
                     b.Navigation("Cards");
+                });
+
+            modelBuilder.Entity("Recall.Domain.Entities.User", b =>
+                {
+                    b.Navigation("Decks");
                 });
 #pragma warning restore 612, 618
         }
