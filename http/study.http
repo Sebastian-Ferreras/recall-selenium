@@ -1,11 +1,35 @@
 # REST Client
+# Cada tanda registra usuarios nuevos con la hora en el nombre, asi se puede repetir sin borrar recall.db
 
 @baseUrl = http://localhost:5080
+
+###
+# registrar usuario, 201 con token
+# @name registerA
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "studyA{{$timestamp}}", "password": "clave1234" }
+
+###
+@tokenA = {{registerA.response.body.token}}
+
+###
+# registrar usuario, 201 con token
+# @name registerB
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "studyB{{$timestamp}}", "password": "clave1234" }
+
+###
+@tokenB = {{registerB.response.body.token}}
 
 ###
 # crear mazo para el repaso, 201
 # @name createDeck
 POST {{baseUrl}}/api/decks
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "name": "Repaso de ingles", "description": "Vocabulario" }
@@ -16,6 +40,7 @@ Content-Type: application/json
 ###
 # crear tarjeta 1, 201
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Casa", "answer": "House" }
@@ -23,6 +48,7 @@ Content-Type: application/json
 ###
 # crear tarjeta 2, 201
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Perro", "answer": "Dog" }
@@ -30,6 +56,7 @@ Content-Type: application/json
 ###
 # crear tarjeta 3, 201
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Gato", "answer": "Cat" }
@@ -37,6 +64,7 @@ Content-Type: application/json
 ###
 # crear tarjeta 4, 201
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Libro", "answer": "Book" }
@@ -44,15 +72,18 @@ Content-Type: application/json
 ###
 # repaso del mazo con las 4 tarjetas en orden aleatorio, 200
 GET {{baseUrl}}/api/decks/{{deckId}}/study
+Authorization: Bearer {{tokenA}}
 
 ###
 # repaso otra vez, 200 con las mismas tarjetas y normalmente otro orden
 GET {{baseUrl}}/api/decks/{{deckId}}/study
+Authorization: Bearer {{tokenA}}
 
 ###
 # crear mazo vacio, 201
 # @name createEmptyDeck
 POST {{baseUrl}}/api/decks
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "name": "Mazo vacio" }
@@ -63,19 +94,33 @@ Content-Type: application/json
 ###
 # repaso de un mazo sin tarjetas, 200 con []
 GET {{baseUrl}}/api/decks/{{emptyDeckId}}/study
+Authorization: Bearer {{tokenA}}
 
 ###
 # repaso de mazo inexistente, 404
 GET {{baseUrl}}/api/decks/999/study
+Authorization: Bearer {{tokenA}}
 
 ###
 # id no numerico, 404
 GET {{baseUrl}}/api/decks/abc/study
+Authorization: Bearer {{tokenA}}
+
+###
+# repaso sin token, 401
+GET {{baseUrl}}/api/decks/{{deckId}}/study
+
+###
+# otro usuario no repasa el mazo, 404
+GET {{baseUrl}}/api/decks/{{deckId}}/study
+Authorization: Bearer {{tokenB}}
 
 ###
 # eliminar el mazo con tarjetas, 204
 DELETE {{baseUrl}}/api/decks/{{deckId}}
+Authorization: Bearer {{tokenA}}
 
 ###
 # eliminar el mazo vacio, 204
 DELETE {{baseUrl}}/api/decks/{{emptyDeckId}}
+Authorization: Bearer {{tokenA}}

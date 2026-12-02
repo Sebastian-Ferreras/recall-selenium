@@ -7,9 +7,9 @@ namespace Recall.Application.Services;
 
 public class CardService(ICardRepository cards, IDeckRepository decks) : ICardService
 {
-    public async Task<IReadOnlyList<CardDto>?> GetByDeckAsync(int deckId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<CardDto>?> GetByDeckAsync(int deckId, int userId, CancellationToken ct = default)
     {
-        if (!await decks.ExistsAsync(deckId, ct))
+        if (!await decks.ExistsAsync(deckId, userId, ct))
         {
             return null;
         }
@@ -18,9 +18,9 @@ public class CardService(ICardRepository cards, IDeckRepository decks) : ICardSe
         return list.Select(c => c.ToDto()).ToList();
     }
 
-    public async Task<IReadOnlyList<CardDto>?> GetStudyCardsAsync(int deckId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<CardDto>?> GetStudyCardsAsync(int deckId, int userId, CancellationToken ct = default)
     {
-        var list = await GetByDeckAsync(deckId, ct);
+        var list = await GetByDeckAsync(deckId, userId, ct);
         if (list is null)
         {
             return null;
@@ -32,15 +32,15 @@ public class CardService(ICardRepository cards, IDeckRepository decks) : ICardSe
         return shuffled;
     }
 
-    public async Task<CardDto?> GetByIdAsync(int id, CancellationToken ct = default)
+    public async Task<CardDto?> GetByIdAsync(int id, int userId, CancellationToken ct = default)
     {
-        var card = await cards.GetByIdAsync(id, ct);
+        var card = await cards.GetByIdAsync(id, userId, ct);
         return card?.ToDto();
     }
 
-    public async Task<CardDto?> CreateAsync(int deckId, CreateCardRequest request, CancellationToken ct = default)
+    public async Task<CardDto?> CreateAsync(int deckId, CreateCardRequest request, int userId, CancellationToken ct = default)
     {
-        if (!await decks.ExistsAsync(deckId, ct))
+        if (!await decks.ExistsAsync(deckId, userId, ct))
         {
             return null;
         }
@@ -57,9 +57,9 @@ public class CardService(ICardRepository cards, IDeckRepository decks) : ICardSe
         return card.ToDto();
     }
 
-    public async Task<CardDto?> UpdateAsync(int id, UpdateCardRequest request, CancellationToken ct = default)
+    public async Task<CardDto?> UpdateAsync(int id, UpdateCardRequest request, int userId, CancellationToken ct = default)
     {
-        var card = await cards.GetByIdAsync(id, ct);
+        var card = await cards.GetByIdAsync(id, userId, ct);
         if (card is null)
         {
             return null;
@@ -72,9 +72,9 @@ public class CardService(ICardRepository cards, IDeckRepository decks) : ICardSe
         return card.ToDto();
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
+    public async Task<bool> DeleteAsync(int id, int userId, CancellationToken ct = default)
     {
-        var card = await cards.GetByIdAsync(id, ct);
+        var card = await cards.GetByIdAsync(id, userId, ct);
         if (card is null)
         {
             return false;
