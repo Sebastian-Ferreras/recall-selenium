@@ -3,6 +3,7 @@ using System.Globalization;
 using OpenQA.Selenium;
 using Recall.E2E.Framework.Checks;
 using Recall.E2E.Framework.Config;
+using Recall.E2E.Framework.Data;
 using Recall.E2E.Framework.Model;
 
 namespace Recall.E2E.Framework.Execution;
@@ -11,17 +12,19 @@ public class TestRunner(TestSettings settings)
 {
     public async Task<IReadOnlyList<TestResult>> RunAsync(IEnumerable<TestCase> cases)
     {
+        using var http = new HttpClient { BaseAddress = new Uri(settings.BaseUrl) };
+        var api = new ApiClient(http);
         var results = new List<TestResult>();
         foreach (var testCase in cases)
         {
-            var result = await RunCaseAsync(testCase);
+            var result = await RunCaseAsync(testCase, api);
             results.Add(result);
             Print(result);
         }
         return results;
     }
 
-    private async Task<TestResult> RunCaseAsync(TestCase testCase)
+    private async Task<TestResult> RunCaseAsync(TestCase testCase, ApiClient api)
     {
         TestContext? context = null;
         string? error = null;
@@ -30,7 +33,7 @@ public class TestRunner(TestSettings settings)
 
         try
         {
-            context = new TestContext(DriverFactory.Create(settings), settings);
+            context = new TestContext(DriverFactory.Create(settings), settings, api);
             await testCase.Run(context);
         }
         catch (CheckFailedException ex)
@@ -53,18 +56,27 @@ public class TestRunner(TestSettings settings)
                 catch (Exception ex)
                 {
                     // La captura no debe tapar el error del caso
-                    var note = $"No se pudo guardar la captura: {ex.Message}";
-                    error = error is null ? note : $"{error} | {note}";
+                    error = AppendNote(error, $"No se pudo guardar la captura: {ex.Message}");
                 }
-                finally
+
+                try
                 {
-                    await context.DisposeAsync();
+                    await context.CleanupAsync();
                 }
+                catch (Exception ex)
+                {
+                    error = AppendNote(error, $"No se pudo limpiar los datos: {ex.Message}");
+                }
+
+                await context.DisposeAsync();
             }
         }
 
         return new TestResult(testCase, error is null, watch.Elapsed, error, screenshot);
     }
+
+    private static string AppendNote(string? error, string note) =>
+        error is null ? note : $"{error} | {note}";
 
     private string TakeScreenshot(IWebDriver driver, string caseId)
     {
