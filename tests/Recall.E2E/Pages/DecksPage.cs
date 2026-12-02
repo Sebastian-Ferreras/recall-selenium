@@ -31,6 +31,12 @@ public class DecksPage(IWebDriver driver, TestSettings settings) : BasePage(driv
 
     public bool IsEmptyStateVisible => IsVisible("empty");
 
+    public DecksPage WaitEmptyState()
+    {
+        WaitVisible("empty");
+        return this;
+    }
+
     public bool IsErrorVisible => IsVisible("error");
 
     public string WaitToast() => TextOf("toast-text");

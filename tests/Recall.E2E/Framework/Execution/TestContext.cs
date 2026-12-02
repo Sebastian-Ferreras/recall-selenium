@@ -28,6 +28,8 @@ public class TestContext(IWebDriver driver, TestSettings settings, ApiClient api
     public Task<CardResponse> CreateCardAsync(int deckId, string question, string answer) =>
         Api.CreateCardAsync(RequireToken(), deckId, question, answer);
 
+    public Task<IReadOnlyList<DeckResponse>> GetDecksAsync() => Api.GetDecksAsync(RequireToken());
+
     public void SignIn(string path)
     {
         var token = Token ?? throw new InvalidOperationException("Primero hay que llamar a CreateUserAsync");
