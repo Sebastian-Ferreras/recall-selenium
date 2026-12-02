@@ -29,6 +29,7 @@ var cases = new List<TestCase>();
 cases.AddRange(Hu1RegisterCases.All());
 cases.AddRange(Hu2LoginCases.All());
 cases.AddRange(Hu3CreateDeckCases.All());
+cases.AddRange(Hu4EditDeckCases.All());
 
 var selected = cases
     .Where(c => options.Story is null || c.Story.Equals(options.Story, StringComparison.OrdinalIgnoreCase))
