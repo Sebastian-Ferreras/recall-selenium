@@ -72,6 +72,9 @@ public class DeckPage(IWebDriver driver, TestSettings settings) : BasePage(drive
 
     public void WaitCardPresent(string question) => Wait.Until(_ => HasCard(question));
 
+    public void WaitAnswer(string question, string answer) =>
+        Wait.Until(_ => FindCard(question) is { } card && TextContent(card, "[data-a]") == answer);
+
     private static IReadOnlyCollection<IWebElement> CardItems(IWebDriver driver) =>
         driver.FindElements(By.CssSelector("#grid > article"));
 

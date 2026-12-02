@@ -170,9 +170,30 @@ Las pruebas de punta a punta están en `tests/Recall.E2E/`: una app de consola e
 
 Antes de abrir el navegador se comprueba que la app responda en `http://localhost:5080`; si no, la ejecución termina con el mensaje de cómo levantarla. Cada caso abre un navegador nuevo, registra su propio usuario con un nombre único y borra al final los mazos que creó, así que los casos no dependen del orden ni de datos previos y se pueden repetir sin limpiar la base.
 
+### Casos
+
+Hay 7 historias de usuario con 21 casos: por historia, un camino feliz, un caso negativo y uno de límites. El ID de cada caso es el mismo en la consola, en las capturas y en Jira.
+
+| Historia | Camino feliz | Negativa | Límites |
+|---|---|---|---|
+| HU-1 Registrarse | TC-1.1 Registro válido | TC-1.2 Usuario ya existente | TC-1.3 Contraseña de 7 y de 8 caracteres |
+| HU-2 Iniciar sesión | TC-2.1 Credenciales válidas | TC-2.2 Contraseña incorrecta | TC-2.3 Usuario de 51 y de 50 caracteres |
+| HU-3 Crear mazo | TC-3.1 Nombre y descripción válidos | TC-3.2 Nombre vacío | TC-3.3 Nombre de 100 y de 101 caracteres |
+| HU-4 Editar mazo | TC-4.1 Nombre nuevo | TC-4.2 Nombre vacío | TC-4.3 Nombre de 100 y de 101 caracteres |
+| HU-5 Eliminar mazo | TC-5.1 Confirmar el borrado | TC-5.2 Cancelar el borrado | TC-5.3 Borrar el único mazo |
+| HU-6 Crear tarjeta | TC-6.1 Pregunta y respuesta válidas | TC-6.2 Pregunta vacía | TC-6.3 Pregunta de 500 y de 501 caracteres |
+| HU-7 Editar y eliminar tarjeta | TC-7.1 Editar la respuesta y borrar | TC-7.2 Respuesta vacía | TC-7.3 Respuesta de 1000 y de 1001 caracteres |
+
+Para correr una historia o un caso suelto:
+
+```powershell
+dotnet run --project ../tests/Recall.E2E -- --story HU-3
+dotnet run --project ../tests/Recall.E2E -- --case TC-3.3
+```
+
 ### Argumentos
 
-Van después de `--`, por ejemplo `dotnet run --project ../tests/Recall.E2E -- --story SMOKE --headless`.
+Van después de `--`, por ejemplo `dotnet run --project ../tests/Recall.E2E -- --story HU-1 --headless`.
 
 | Argumento | Descripción |
 |---|---|
