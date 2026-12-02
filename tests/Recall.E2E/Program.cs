@@ -45,13 +45,14 @@ if (selected.Count == 0)
     return 0;
 }
 
+var startedAt = DateTime.Now;
 var results = await new TestRunner(settings).RunAsync(selected);
+var summary = new RunSummary(startedAt, DateTime.Now, settings.Browser, settings.BaseUrl, settings.Headless, results);
 
-var failed = results.Count(r => !r.Passed);
 Console.WriteLine();
-Console.WriteLine($"Total: {results.Count}  Pasan: {results.Count - failed}  Fallan: {failed}");
+Console.WriteLine($"Total: {summary.Total}  Pasan: {summary.PassedCount}  Fallan: {summary.FailedCount}");
 Console.WriteLine($"Capturas: {settings.ScreenshotsFolder}");
-return failed == 0 ? 0 : 1;
+return summary.FailedCount == 0 ? 0 : 1;
 
 static async Task<bool> IsAppRunningAsync(string baseUrl)
 {
