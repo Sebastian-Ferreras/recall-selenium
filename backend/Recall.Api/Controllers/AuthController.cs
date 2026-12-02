@@ -28,7 +28,7 @@ public class AuthController(IAuthService service) : ControllerBase
     {
         var response = await service.LoginAsync(request, ct);
         return response is null
-            ? Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Usuario o contrasena incorrectos")
+            ? Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Usuario o contraseña incorrectos")
             : Ok(response);
     }
 }
