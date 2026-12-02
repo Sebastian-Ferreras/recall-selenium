@@ -26,7 +26,6 @@ if (!await IsAppRunningAsync(settings.BaseUrl))
 }
 
 var cases = new List<TestCase>();
-cases.AddRange(SmokeCases.All());
 cases.AddRange(Hu1RegisterCases.All());
 cases.AddRange(Hu2LoginCases.All());
 

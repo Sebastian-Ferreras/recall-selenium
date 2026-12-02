@@ -172,7 +172,7 @@ Antes de abrir el navegador se comprueba que la app responda en `http://localhos
 
 ### Argumentos
 
-Van después de `--`, por ejemplo `dotnet run --project ../tests/Recall.E2E -- --story SMOKE --headless`.
+Van después de `--`, por ejemplo `dotnet run --project ../tests/Recall.E2E -- --story HU-1 --headless`.
 
 | Argumento | Descripción |
 |---|---|
