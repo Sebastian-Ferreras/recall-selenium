@@ -210,6 +210,8 @@ Con un argumento desconocido o un navegador no soportado se muestra el uso y la 
 
 - Cada caso imprime una línea en la consola, `[PASA]` o `[FALLA]` con su ID, nombre, duración y el motivo del fallo, y al final un resumen con el total
 - Al terminar cada caso, pase o falle, se guarda una captura en `tests/Recall.E2E/Reports/<fecha-hora>/screenshots/<ID>.png`; la carpeta `Reports/` no se sube al repositorio
+- En cada ejecución, pasen o fallen los casos, se escribe `tests/Recall.E2E/Reports/<fecha-hora>/report.html` junto a `screenshots/`, y la consola imprime su ruta al final. Es un archivo autocontenido, sin CDN ni JavaScript, que se abre con doble clic
+- El reporte muestra la fecha, el navegador, la URL y la duración total, tarjetas con el total, los que pasan, los que fallan y el porcentaje de éxito, y un índice con una sección por historia. Cada sección tiene su subtotal y una tabla con ID, tipo, nombre, duración, resultado, error y la miniatura de la captura, que abre la imagen completa; las filas fallidas salen resaltadas
 - El código de salida es `0` si todos los casos pasan y `1` si alguno falla o la app no responde
 
 ## Arquitectura
@@ -313,10 +315,11 @@ tests/Recall.E2E/
 │   ├── Checks/         Aserciones propias
 │   ├── Config/         Argumentos, configuración y creación del navegador
 │   ├── Execution/      Contexto de cada caso y ejecutor con captura automática
+│   ├── Reporting/      Escritura del reporte HTML
 │   └── Data/           Cliente de la API y datos únicos de prueba
 ├── Pages/              Page objects de cada pantalla y de los diálogos
 ├── Cases/              Casos agrupados por historia
-└── Reports/            Capturas de cada ejecución, ignorada por git
+└── Reports/            Reporte y capturas de cada ejecución, ignorada por git
 ```
 
 </details>
