@@ -13,7 +13,7 @@
   </head>
   <body class="min-h-screen bg-canvas font-sans text-content antialiased">
     <main id="app" class="mx-auto flex min-h-screen max-w-md items-center px-4 py-10 sm:px-6">
-      <form id="auth-form" class="card lift-soft w-full space-y-5 p-6" novalidate>
+      <form id="auth-form" class="card lift-soft w-full space-y-2 p-6" novalidate>
         <div class="relative flex justify-center">
           <img class="h-16 dark:hidden" src="/assets/logo-horizontal.svg" alt="Recall" />
           <img class="hidden h-16 dark:block" src="/assets/logo-horizontal-dark.svg" alt="Recall" />
@@ -21,32 +21,38 @@
             <svg class="icon size-5" aria-hidden="true"><use href="/assets/icons.svg#i-moon" /></svg>
           </button>
         </div>
-        <h1 class="text-lg font-semibold tracking-tight">Crear cuenta</h1>
-        <div class="space-y-1.5">
+        <h1 class="pb-1 text-lg font-semibold tracking-tight">Crear cuenta</h1>
+        <div class="space-y-2.5">
           <label for="username" class="text-sm font-medium">Usuario</label>
           <input id="username" class="field" autocomplete="username" aria-describedby="username-error" />
-          <p id="username-error" hidden class="flex items-center gap-1.5 text-sm text-danger">
-            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
-          </p>
+          <div class="-mt-1.5 min-h-4">
+            <p id="username-error" hidden class="flex items-start gap-1.5 text-sm/4 text-danger">
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
+            </p>
+          </div>
         </div>
-        <div class="space-y-1.5">
+        <div class="space-y-2.5">
           <label for="password" class="text-sm font-medium">Contraseña</label>
           <input id="password" class="field" type="password" autocomplete="new-password" aria-describedby="password-error" />
-          <p id="password-error" hidden class="flex items-center gap-1.5 text-sm text-danger">
-            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
-          </p>
+          <div class="-mt-1.5 min-h-4">
+            <p id="password-error" hidden class="flex items-start gap-1.5 text-sm/4 text-danger">
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
+            </p>
+          </div>
         </div>
-        <div class="space-y-1.5">
+        <div class="space-y-2.5">
           <label for="password-confirm" class="text-sm font-medium">Confirmar contraseña</label>
           <input id="password-confirm" class="field" type="password" autocomplete="new-password" aria-describedby="password-confirm-error" />
-          <p id="password-confirm-error" hidden class="flex items-center gap-1.5 text-sm text-danger">
-            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
-          </p>
+          <div class="-mt-1.5 min-h-4">
+            <p id="password-confirm-error" hidden class="flex items-start gap-1.5 text-sm/4 text-danger">
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
+            </p>
+          </div>
         </div>
         <p id="form-error" hidden role="alert" class="flex items-center gap-1.5 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
           <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
         </p>
-        <button id="auth-submit" type="submit" class="btn btn-primary w-full">Crear cuenta</button>
+        <button id="auth-submit" type="submit" class="btn btn-primary mt-3 w-full">Crear cuenta</button>
         <p class="border-t border-line pt-5 text-center text-sm text-content-muted">
           ¿Ya tienes cuenta?
           <a id="to-login" href="/login.html" class="font-medium text-content underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Iniciar sesion</a>
