@@ -58,7 +58,7 @@ public static class ReportWriter
         html.AppendLine("<body>");
 
         html.AppendLine("<h1>Reporte de pruebas E2E · Recall</h1>");
-        html.AppendLine($"<div class=\"meta\">Fecha: {Encode(date)} · Navegador: {summary.Browser} · URL: {Encode(summary.BaseUrl)} · Headless: {(summary.Headless ? "sí" : "no")} · Duración total: {Seconds(summary.Duration)} s</div>");
+        html.AppendLine($"<div class=\"meta\">Fecha: {Encode(date)} · Navegador: {summary.Browser} · URL: {Encode(summary.BaseUrl)} · Headless: {(summary.Headless ? "si" : "no")} · Duración total: {Seconds(summary.Duration)} s</div>");
 
         html.AppendLine("<div class=\"cards\">");
         AppendCard(html, summary.Total.ToString(CultureInfo.InvariantCulture), "Total");
