@@ -15,7 +15,7 @@ public class DecksController(IDeckService service) : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<DeckDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<DeckDto>>> GetAll(CancellationToken ct)
     {
-        return Ok(await service.GetAllAsync(ct));
+        return Ok(await service.GetAllAsync(User.GetUserId(), ct));
     }
 
     [HttpGet("{id:int}")]
@@ -23,7 +23,7 @@ public class DecksController(IDeckService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<DeckDto>> GetById(int id, CancellationToken ct)
     {
-        var deck = await service.GetByIdAsync(id, ct);
+        var deck = await service.GetByIdAsync(id, User.GetUserId(), ct);
         return deck is null ? NotFound() : Ok(deck);
     }
 
@@ -42,7 +42,7 @@ public class DecksController(IDeckService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<DeckDto>> Update(int id, UpdateDeckRequest request, CancellationToken ct)
     {
-        var deck = await service.UpdateAsync(id, request, ct);
+        var deck = await service.UpdateAsync(id, request, User.GetUserId(), ct);
         return deck is null ? NotFound() : Ok(deck);
     }
 
@@ -51,6 +51,6 @@ public class DecksController(IDeckService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        return await service.DeleteAsync(id, ct) ? NoContent() : NotFound();
+        return await service.DeleteAsync(id, User.GetUserId(), ct) ? NoContent() : NotFound();
     }
 }

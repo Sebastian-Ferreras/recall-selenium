@@ -7,21 +7,22 @@ namespace Recall.Infrastructure.Repositories;
 
 public class DeckRepository(AppDbContext db) : IDeckRepository
 {
-    public async Task<IReadOnlyList<Deck>> GetAllAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<Deck>> GetAllAsync(int userId, CancellationToken ct = default)
     {
         return await db.Decks
             .AsNoTracking()
+            .Where(d => d.UserId == userId)
             .Include(d => d.Cards)
             .OrderBy(d => d.Name)
             .ToListAsync(ct);
     }
 
     // Con tracking: update y delete reutilizan la entidad devuelta
-    public async Task<Deck?> GetByIdAsync(int id, CancellationToken ct = default)
+    public async Task<Deck?> GetByIdAsync(int id, int userId, CancellationToken ct = default)
     {
         return await db.Decks
             .Include(d => d.Cards)
-            .FirstOrDefaultAsync(d => d.Id == id, ct);
+            .FirstOrDefaultAsync(d => d.Id == id && d.UserId == userId, ct);
     }
 
     public async Task<bool> ExistsAsync(int id, CancellationToken ct = default)
