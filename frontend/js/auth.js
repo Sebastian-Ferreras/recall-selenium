@@ -56,3 +56,31 @@ export function logout() {
   clearSession();
   location.replace(LOGIN_URL);
 }
+
+export function initSessionHeader() {
+  const userName = getUserName() ?? "";
+  const button = document.getElementById("user-menu");
+  const panel = document.getElementById("user-panel");
+
+  document.getElementById("current-user").textContent = userName;
+  document.getElementById("user-initial").textContent = userName.charAt(0).toUpperCase();
+  document.getElementById("logout").addEventListener("click", logout);
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  }
+
+  button.addEventListener("click", () => setOpen(panel.hidden));
+  document.addEventListener("click", (event) => {
+    if (!panel.hidden && !button.contains(event.target) && !panel.contains(event.target)) {
+      setOpen(false);
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+}
