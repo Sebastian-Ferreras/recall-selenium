@@ -1,4 +1,5 @@
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 using Recall.E2E.Framework.Config;
 using Recall.E2E.Framework.Data;
 
@@ -26,6 +27,21 @@ public class TestContext(IWebDriver driver, TestSettings settings, ApiClient api
 
     public Task<CardResponse> CreateCardAsync(int deckId, string question, string answer) =>
         Api.CreateCardAsync(RequireToken(), deckId, question, answer);
+
+    public void SignIn(string path)
+    {
+        var token = Token ?? throw new InvalidOperationException("Primero hay que llamar a CreateUserAsync");
+
+        // sessionStorage es por origen, asi que hay que abrir una pagina de la app antes de escribirlo
+        Driver.Navigate().GoToUrl(Settings.BaseUrl + "/login.html");
+        ((IJavaScriptExecutor)Driver).ExecuteScript(
+            "sessionStorage.setItem('recall-token', arguments[0]); sessionStorage.setItem('recall-user', arguments[1]);",
+            token, UserName);
+
+        Driver.Navigate().GoToUrl(Settings.BaseUrl + path);
+        var expectedPath = path.Split('?')[0];
+        new WebDriverWait(Driver, Settings.DefaultWait).Until(d => new Uri(d.Url).AbsolutePath == expectedPath);
+    }
 
     public async Task CleanupAsync()
     {
