@@ -38,6 +38,8 @@ public class CardFormDialog(IWebDriver driver, TestSettings settings) : BasePage
         WaitClosed();
     }
 
+    public string QuestionValue => Find("card-question").GetAttribute("value") ?? "";
+    public string AnswerValue => Find("card-answer").GetAttribute("value") ?? "";
     public string QuestionError => ErrorOf("card-question-error");
     public string AnswerError => ErrorOf("card-answer-error");
     public string FormError => ErrorOf("card-form-error");
