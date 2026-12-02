@@ -1,3 +1,4 @@
+using Recall.E2E.Cases;
 using Recall.E2E.Framework.Config;
 using Recall.E2E.Framework.Execution;
 using Recall.E2E.Framework.Model;
@@ -25,6 +26,7 @@ if (!await IsAppRunningAsync(settings.BaseUrl))
 }
 
 var cases = new List<TestCase>();
+cases.AddRange(SmokeCases.All());
 
 var selected = cases
     .Where(c => options.Story is null || c.Story.Equals(options.Story, StringComparison.OrdinalIgnoreCase))
