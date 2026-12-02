@@ -32,6 +32,7 @@ cases.AddRange(Hu3CreateDeckCases.All());
 cases.AddRange(Hu4EditDeckCases.All());
 cases.AddRange(Hu5DeleteDeckCases.All());
 cases.AddRange(Hu6CreateCardCases.All());
+cases.AddRange(Hu7EditDeleteCardCases.All());
 
 var selected = cases
     .Where(c => options.Story is null || c.Story.Equals(options.Story, StringComparison.OrdinalIgnoreCase))
