@@ -21,7 +21,10 @@ public static class ReportWriter
         .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 600; }
         .pass { background: #2f9e44; }
         .fail { background: #e03131; }
-        pre { margin: 0; white-space: pre-wrap; font-size: 12px; }
+        pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; }
+        tr.failed td { background: #fff5f5; }
+        .thumb { width: 160px; border: 1px solid #cbd2d9; border-radius: 4px; display: block; }
+        footer { color: #52606d; font-size: 13px; margin-top: 8px; }
         .index { margin-bottom: 24px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .index a { padding: 2px 10px; border-radius: 999px; background: #fff; border: 1px solid #cbd2d9; color: #1f2933; text-decoration: none; font-size: 13px; }
         .index a.has-fail { border-color: #e03131; color: #e03131; }
@@ -79,6 +82,9 @@ public static class ReportWriter
             AppendStory(html, story.Key, story.ToList());
         }
 
+        var captures = summary.Results.Count(r => r.ScreenshotPath is not null);
+        html.AppendLine($"<footer>Capturas: {captures} · Generado por Recall.E2E sin frameworks de pruebas</footer>");
+
         html.AppendLine("</body>");
         html.AppendLine("</html>");
         return html.ToString();
@@ -114,9 +120,9 @@ public static class ReportWriter
         var error = string.IsNullOrEmpty(result.Error) ? "" : $"<pre>{Encode(result.Error)}</pre>";
         var screenshot = result.ScreenshotPath is null
             ? "Sin captura"
-            : $"<a href=\"{Encode(result.ScreenshotPath)}\" target=\"_blank\">Ver captura</a>";
+            : $"<a href=\"{Encode(result.ScreenshotPath)}\" target=\"_blank\"><img class=\"thumb\" loading=\"lazy\" src=\"{Encode(result.ScreenshotPath)}\" alt=\"Captura de {Encode(result.Case.Id)}\"></a>";
 
-        html.AppendLine("<tr>"
+        html.AppendLine($"<tr{(result.Passed ? "" : " class=\"failed\"")}>"
             + $"<td>{Encode(result.Case.Id)}</td>"
             + $"<td>{Encode(result.Case.Type.Label())}</td>"
             + $"<td>{Encode(result.Case.Name)}</td>"
