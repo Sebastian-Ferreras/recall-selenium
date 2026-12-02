@@ -2,6 +2,7 @@ using Recall.E2E.Cases;
 using Recall.E2E.Framework.Config;
 using Recall.E2E.Framework.Execution;
 using Recall.E2E.Framework.Model;
+using Recall.E2E.Framework.Reporting;
 
 if (!RunOptions.TryParse(args, out var options, out var error))
 {
@@ -52,6 +53,17 @@ var summary = new RunSummary(startedAt, DateTime.Now, settings.Browser, settings
 Console.WriteLine();
 Console.WriteLine($"Total: {summary.Total}  Pasan: {summary.PassedCount}  Fallan: {summary.FailedCount}");
 Console.WriteLine($"Capturas: {settings.ScreenshotsFolder}");
+
+try
+{
+    var reportPath = ReportWriter.Write(summary, settings.RunFolder);
+    Console.WriteLine($"Reporte: {reportPath}");
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"No se pudo escribir el reporte: {ex.Message}");
+}
+
 return summary.FailedCount == 0 ? 0 : 1;
 
 static async Task<bool> IsAppRunningAsync(string baseUrl)
