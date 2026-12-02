@@ -17,9 +17,9 @@ public class CardRepository(AppDbContext db) : ICardRepository
     }
 
     // Con tracking: update y delete reutilizan la entidad devuelta
-    public async Task<Card?> GetByIdAsync(int id, CancellationToken ct = default)
+    public async Task<Card?> GetByIdAsync(int id, int userId, CancellationToken ct = default)
     {
-        return await db.Cards.FirstOrDefaultAsync(c => c.Id == id, ct);
+        return await db.Cards.FirstOrDefaultAsync(c => c.Id == id && c.Deck.UserId == userId, ct);
     }
 
     public async Task<Card> AddAsync(Card card, CancellationToken ct = default)

@@ -1,0 +1,116 @@
+# REST Client
+# Con la base recien creada los registros dan 201, si se repite la tanda sin borrar recall.db el primero da 409
+
+@baseUrl = http://localhost:5080
+
+###
+# registrar usuario, 201 con token
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "Maria", "password": "clave1234" }
+
+###
+# mismo usuario, 409
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "Maria", "password": "clave1234" }
+
+###
+# mismo usuario en mayusculas, 409
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "MARIA", "password": "clave1234" }
+
+###
+# usuario de 2 caracteres, 400
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "ab", "password": "clave1234" }
+
+###
+# usuario de 3 caracteres, limite valido, 201
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "abc", "password": "clave1234" }
+
+###
+# usuario de 50 caracteres, limite valido, 201
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "password": "clave1234" }
+
+###
+# usuario de 51 caracteres, 400
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "password": "clave1234" }
+
+###
+# contrasena de 7 caracteres, 400
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "limite7", "password": "1234567" }
+
+###
+# contrasena de 8 caracteres, limite valido, 201
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "limite8", "password": "12345678" }
+
+###
+# campos vacios, 400
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "", "password": "" }
+
+###
+# login correcto, 200 con token
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "Maria", "password": "clave1234" }
+
+###
+# login sin distinguir mayusculas en el usuario, 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "maria", "password": "clave1234" }
+
+###
+# contrasena incorrecta, 401
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "Maria", "password": "incorrecta" }
+
+###
+# usuario inexistente, 401 con el mismo mensaje que la contrasena incorrecta
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "nadie", "password": "incorrecta" }
+
+###
+# usuario de 51 caracteres, 400
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "password": "clave1234" }
+
+###
+# campos vacios, 400
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "", "password": "" }

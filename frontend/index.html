@@ -21,9 +21,21 @@
         <nav aria-label="Principal">
           <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium underline decoration-accent decoration-2 underline-offset-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" aria-current="page">Mazos</a>
         </nav>
-        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Cambiar a modo oscuro">
-          <svg class="icon size-5" aria-hidden="true"><use href="/assets/icons.svg#i-moon" /></svg>
-        </button>
+        <div class="relative">
+          <button id="user-menu" class="btn btn-ghost gap-2 px-2" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="user-panel">
+            <span id="user-initial" aria-hidden="true" class="flex size-7 flex-none items-center justify-center rounded-full bg-accent text-sm font-semibold text-on-primary"></span>
+            <span id="current-user" class="hidden max-w-32 truncate text-sm font-medium sm:inline"></span>
+            <svg class="icon size-4 text-content-muted" aria-hidden="true"><use href="/assets/icons.svg#i-chevron" /></svg>
+          </button>
+          <div id="user-panel" hidden role="menu" aria-labelledby="user-menu" class="card absolute right-3.5 top-full z-20 mt-2 w-44 p-1 shadow-lg">
+            <button id="theme-toggle" role="menuitem" class="btn btn-ghost w-full justify-start whitespace-nowrap" type="button" aria-label="Cambiar a modo oscuro">
+              <svg class="icon size-5" aria-hidden="true"><use href="/assets/icons.svg#i-moon" /></svg><span data-theme-label>Modo oscuro</span>
+            </button>
+            <button id="logout" role="menuitem" class="btn btn-ghost w-full justify-start whitespace-nowrap text-danger hover:bg-danger-soft" type="button">
+              <svg class="icon size-5" aria-hidden="true"><use href="/assets/icons.svg#i-logout" /></svg>Cerrar sesion
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -127,7 +139,7 @@
             <label for="deck-name" class="text-sm font-medium">Nombre</label>
             <span id="deck-name-count" class="text-xs text-content-muted">0 / 100</span>
           </div>
-          <input id="deck-name" class="field" maxlength="100" placeholder="Por ejemplo, Anatomia basica" aria-describedby="deck-name-error" />
+          <input id="deck-name" class="field"placeholder="Por ejemplo, Anatomia basica" aria-describedby="deck-name-error" />
           <p id="deck-name-error" hidden class="flex items-center gap-1.5 text-sm text-danger">
             <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
           </p>
@@ -137,7 +149,7 @@
             <label for="deck-desc" class="text-sm font-medium">Descripcion <span class="font-normal text-content-muted">(opcional)</span></label>
             <span id="deck-desc-count" class="text-xs text-content-muted">0 / 500</span>
           </div>
-          <textarea id="deck-desc" rows="3" maxlength="500" class="field h-auto py-2" placeholder="¿Que vas a estudiar con este mazo?" aria-describedby="deck-desc-error"></textarea>
+          <textarea id="deck-desc" rows="3" class="field h-auto py-2" placeholder="¿Que vas a estudiar con este mazo?" aria-describedby="deck-desc-error"></textarea>
           <p id="deck-desc-error" hidden class="flex items-center gap-1.5 text-sm text-danger">
             <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
           </p>
@@ -176,11 +188,15 @@
 
     <script type="module">
       import { initThemeToggle } from "/js/theme.js";
+      import { initSessionHeader, requireSession } from "/js/auth.js";
       import "/js/pageTransition.js";
       import { initDecksPage } from "/js/decks.js";
 
-      initThemeToggle(document.getElementById("theme-toggle"));
-      initDecksPage();
+      if (requireSession()) {
+        initSessionHeader();
+        initThemeToggle(document.getElementById("theme-toggle"));
+        initDecksPage();
+      }
     </script>
   </body>
 </html>

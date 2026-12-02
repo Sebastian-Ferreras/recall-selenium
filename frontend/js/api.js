@@ -1,3 +1,5 @@
+import { clearSession, getToken } from "/js/auth.js";
+
 const API_URL = "/api";
 
 export class ApiError extends Error {
@@ -14,12 +16,22 @@ export async function request(path, options = {}) {
   if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";
   }
+  const token = getToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
 
   let response;
   try {
     response = await fetch(`${API_URL}${path}`, { ...options, headers });
   } catch {
     throw new ApiError(0, "No se pudo conectar con el servidor");
+  }
+
+  // en /auth un 401 es credencial incorrecta y lo muestra el formulario
+  if (response.status === 401 && !path.startsWith("/auth")) {
+    clearSession();
+    location.replace("/login.html");
   }
 
   if (!response.ok) {
@@ -37,6 +49,14 @@ export async function request(path, options = {}) {
   }
 
   return response.json();
+}
+
+export function register(data) {
+  return request("/auth/register", { method: "POST", body: JSON.stringify(data) });
+}
+
+export function login(data) {
+  return request("/auth/login", { method: "POST", body: JSON.stringify(data) });
 }
 
 export function getDecks() {

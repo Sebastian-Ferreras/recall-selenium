@@ -12,6 +12,12 @@ public class DeckConfiguration : IEntityTypeConfiguration<Deck>
         builder.Property(d => d.Name).IsRequired().HasMaxLength(100);
         builder.Property(d => d.Description).HasMaxLength(500);
 
+        builder.HasOne(d => d.User)
+            .WithMany(u => u.Decks)
+            .HasForeignKey(d => d.UserId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasMany(d => d.Cards)
             .WithOne(c => c.Deck)
             .HasForeignKey(c => c.DeckId)

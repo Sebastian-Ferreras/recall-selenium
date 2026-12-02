@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Recall.Api.Extensions;
 using Recall.Application.DTOs;
 using Recall.Application.Interfaces;
 
 namespace Recall.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api")]
 public class CardsController(ICardService service) : ControllerBase
 {
@@ -13,7 +16,7 @@ public class CardsController(ICardService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IReadOnlyList<CardDto>>> GetByDeck(int deckId, CancellationToken ct)
     {
-        var cards = await service.GetByDeckAsync(deckId, ct);
+        var cards = await service.GetByDeckAsync(deckId, User.GetUserId(), ct);
         return cards is null ? NotFound() : Ok(cards);
     }
 
@@ -22,7 +25,7 @@ public class CardsController(ICardService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IReadOnlyList<CardDto>>> GetStudy(int deckId, CancellationToken ct)
     {
-        var cards = await service.GetStudyCardsAsync(deckId, ct);
+        var cards = await service.GetStudyCardsAsync(deckId, User.GetUserId(), ct);
         return cards is null ? NotFound() : Ok(cards);
     }
 
@@ -31,7 +34,7 @@ public class CardsController(ICardService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CardDto>> GetById(int id, CancellationToken ct)
     {
-        var card = await service.GetByIdAsync(id, ct);
+        var card = await service.GetByIdAsync(id, User.GetUserId(), ct);
         return card is null ? NotFound() : Ok(card);
     }
 
@@ -41,7 +44,7 @@ public class CardsController(ICardService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CardDto>> Create(int deckId, CreateCardRequest request, CancellationToken ct)
     {
-        var card = await service.CreateAsync(deckId, request, ct);
+        var card = await service.CreateAsync(deckId, request, User.GetUserId(), ct);
         return card is null ? NotFound() : CreatedAtAction(nameof(GetById), new { id = card.Id }, card);
     }
 
@@ -51,7 +54,7 @@ public class CardsController(ICardService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CardDto>> Update(int id, UpdateCardRequest request, CancellationToken ct)
     {
-        var card = await service.UpdateAsync(id, request, ct);
+        var card = await service.UpdateAsync(id, request, User.GetUserId(), ct);
         return card is null ? NotFound() : Ok(card);
     }
 
@@ -60,6 +63,6 @@ public class CardsController(ICardService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        return await service.DeleteAsync(id, ct) ? NoContent() : NotFound();
+        return await service.DeleteAsync(id, User.GetUserId(), ct) ? NoContent() : NotFound();
     }
 }

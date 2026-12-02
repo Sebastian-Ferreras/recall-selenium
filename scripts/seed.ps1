@@ -1,30 +1,52 @@
 param(
     [string]$BaseUrl = "http://localhost:5080",
+    [string]$UserName = "demo",
+    [string]$Password = "demo12345",
     [switch]$Force
 )
 
 $ErrorActionPreference = "Stop"
 $api = "$BaseUrl/api"
+$headers = @{}
 
 function Add-Deck($name, $description, $cards) {
     $body = @{ name = $name; description = $description } | ConvertTo-Json
-    $deck = Invoke-RestMethod -Method Post -Uri "$api/decks" -ContentType "application/json" -Body $body
+    $deck = Invoke-RestMethod -Method Post -Uri "$api/decks" -Headers $headers -ContentType "application/json" -Body $body
     foreach ($card in $cards) {
         $body = @{ question = $card[0]; answer = $card[1] } | ConvertTo-Json
-        Invoke-RestMethod -Method Post -Uri "$api/decks/$($deck.id)/cards" -ContentType "application/json" -Body $body | Out-Null
+        Invoke-RestMethod -Method Post -Uri "$api/decks/$($deck.id)/cards" -Headers $headers -ContentType "application/json" -Body $body | Out-Null
     }
     Write-Host "Mazo '$name' con $($cards.Count) tarjetas"
 }
 
+$credentials = @{ userName = $UserName; password = $Password } | ConvertTo-Json
+
 try {
-    $existing = Invoke-RestMethod -Uri "$api/decks"
+    $session = Invoke-RestMethod -Method Post -Uri "$api/auth/register" -ContentType "application/json" -Body $credentials
+    Write-Host "Usuario '$UserName' registrado"
 } catch {
-    Write-Host "No se pudo conectar con la API en $BaseUrl, inicia la API primero"
-    exit 1
+    if ($null -eq $_.Exception.Response) {
+        Write-Host "No se pudo conectar con la API en $BaseUrl, inicia la API primero"
+        exit 1
+    }
+    if ([int]$_.Exception.Response.StatusCode -ne 409) {
+        Write-Host "No se pudo registrar el usuario '$UserName', revisa que cumpla los limites"
+        exit 1
+    }
+    try {
+        $session = Invoke-RestMethod -Method Post -Uri "$api/auth/login" -ContentType "application/json" -Body $credentials
+        Write-Host "Sesion iniciada con '$UserName'"
+    } catch {
+        Write-Host "El usuario '$UserName' ya existe y la contrasena no coincide"
+        exit 1
+    }
 }
 
+$headers = @{ Authorization = "Bearer $($session.token)" }
+$existing = Invoke-RestMethod -Uri "$api/decks" -Headers $headers
+
 if ($existing.Count -gt 0 -and -not $Force) {
-    Write-Host "La base ya tiene $($existing.Count) mazos, usa -Force para agregar los datos de prueba igualmente"
+    Write-Host "El usuario ya tiene $($existing.Count) mazos, usa -Force para agregar los datos de prueba igualmente"
     exit 1
 }
 
@@ -65,7 +87,7 @@ Add-Deck "Funcionalidades de Recall" "Lo que se puede hacer en la aplicacion" @(
     @("Que pasa con las tarjetas al borrar un mazo?", "Se borran tambien, porque la relacion es en cascada"),
     @("Que limites de longitud tienen los campos?", "Nombre del mazo 100, descripcion 500, pregunta 500 y respuesta 1000 caracteres"),
     @("Cuando se usa el modo oscuro?", "Sigue el tema del sistema y se recuerda entre visitas; se puede cambiar con el boton de la cabecera"),
-    @("Tiene usuarios o inicio de sesion?", "No, la version 1.0 no tiene autenticacion")
+    @("Tiene usuarios o inicio de sesion?", "Si, cada usuario se registra, inicia sesion y solo ve sus propios mazos")
 )
 
 Add-Deck "Stack tecnologico de Recall" "Tecnologias y arquitectura del proyecto" @(
@@ -75,7 +97,7 @@ Add-Deck "Stack tecnologico de Recall" "Tecnologias y arquitectura del proyecto"
     @("Con que se construye el frontend?", "HTML, JavaScript con modulos ES y Tailwind CSS por CDN, sin framework ni paso de build"),
     @("Quien sirve el frontend?", "La propia API, como archivos estaticos desde la carpeta frontend, para que todo corra con un solo dotnet run"),
     @("Que capas tiene el backend?", "Api, Application, Domain e Infrastructure, con la dependencia siempre hacia adentro"),
-    @("Que entidades tiene el dominio?", "Deck y Card, con una relacion de uno a muchos y borrado en cascada"),
+    @("Que entidades tiene el dominio?", "User, Deck y Card: un usuario tiene muchos mazos y un mazo muchas tarjetas, con borrado en cascada"),
     @("La API expone las entidades?", "No, solo DTOs"),
     @("Como se devuelven los errores?", "Como JSON application/problem+json (RFC 7807), con status, title y traceId"),
     @("Donde se documenta la API?", "En Swagger, en la ruta /swagger"),
@@ -98,4 +120,4 @@ Add-Deck "Texto largo y caracteres especiales" "Mazo para revisar como se ven lo
 
 Add-Deck "Mazo vacio" "Sin tarjetas, para ver el estado vacio" @()
 
-Write-Host "Listo, abre $BaseUrl"
+Write-Host "Listo, abre $BaseUrl e inicia sesion con $UserName"
