@@ -13,7 +13,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-m%C3%B3dulos%20ES-F7DF1E?logo=javascript&logoColor=black)
 ![Git Flow](https://img.shields.io/badge/Git%20Flow-main%20%C2%B7%20qa%20%C2%B7%20dev-F05032?logo=git&logoColor=white)
 
-[Inicio rápido](#inicio-rápido) · [Endpoints](#endpoints) · [Datos de prueba](#datos-de-prueba) · [Flujo de Git](#flujo-de-git)
+[Inicio rápido](#inicio-rápido) · [Endpoints](#endpoints) · [Datos de prueba](#datos-de-prueba) · [Pruebas E2E](#pruebas-e2e) · [Flujo de Git](#flujo-de-git)
 
 </div>
 
@@ -26,10 +26,11 @@
 3. [Inicio rápido](#inicio-rápido)
 4. [Endpoints](#endpoints)
 5. [Datos de prueba](#datos-de-prueba)
-6. [Arquitectura](#arquitectura)
-7. [Estructura del proyecto](#estructura-del-proyecto)
-8. [Frontend por separado](#frontend-por-separado)
-9. [Flujo de Git](#flujo-de-git)
+6. [Pruebas E2E](#pruebas-e2e)
+7. [Arquitectura](#arquitectura)
+8. [Estructura del proyecto](#estructura-del-proyecto)
+9. [Frontend por separado](#frontend-por-separado)
+10. [Flujo de Git](#flujo-de-git)
 
 ---
 
@@ -149,6 +150,47 @@ Registra al usuario de prueba **demo** (contraseña `demo12345`), o inicia sesi�
 - Si PowerShell bloquea la ejecución de scripts: `powershell -ExecutionPolicy Bypass -File .\scripts\seed.ps1`
 - Para empezar de cero, detén la API y borra `backend/Recall.Api/recall.db`; al iniciar de nuevo se recrea vacía
 
+## Pruebas E2E
+
+Las pruebas de punta a punta están en `tests/Recall.E2E/`: una app de consola en C# que maneja el navegador con **Selenium WebDriver**. No usa frameworks de pruebas (xUnit, NUnit, MSTest) ni librerías de reporte; el ejecutor, las aserciones y las capturas están escritos a mano, y la única dependencia es el paquete `Selenium.WebDriver`.
+
+**Requisitos:** el mismo .NET 10 SDK y **Google Chrome**, o **Brave** con `--browser brave`. El driver del navegador lo descarga solo Selenium Manager la primera vez, así que no hay que instalar ChromeDriver.
+
+1. Levanta la app en una terminal, desde `backend/`:
+
+   ```powershell
+   dotnet run --project Recall.Api
+   ```
+
+2. En otra terminal, también desde `backend/`, ejecuta las pruebas:
+
+   ```powershell
+   dotnet run --project ../tests/Recall.E2E
+   ```
+
+Antes de abrir el navegador se comprueba que la app responda en `http://localhost:5080`; si no, la ejecución termina con el mensaje de cómo levantarla. Cada caso abre un navegador nuevo, registra su propio usuario con un nombre único y borra al final los mazos que creó, así que los casos no dependen del orden ni de datos previos y se pueden repetir sin limpiar la base.
+
+### Argumentos
+
+Van después de `--`, por ejemplo `dotnet run --project ../tests/Recall.E2E -- --story SMOKE --headless`.
+
+| Argumento | Descripción |
+|---|---|
+| `--story <id>` | Ejecuta solo los casos de una historia, por ejemplo `--story HU-3` |
+| `--case <id>` | Ejecuta solo un caso, por ejemplo `--case TC-3.3` |
+| `--browser <chrome\|brave>` | Navegador, `chrome` por defecto |
+| `--browser-path <ruta>` | Ruta del ejecutable del navegador si no está en la ubicación habitual |
+| `--headless` | Ejecuta sin ventana; por defecto la ventana se ve |
+| `--base-url <url>` | URL de la app, `http://localhost:5080` por defecto |
+
+Con un argumento desconocido o un navegador no soportado se muestra el uso y la ejecución termina con código `1`. Brave se maneja con el mismo ChromeDriver, porque es Chromium; su ejecutable se busca en `Program Files` y en `AppData\Local`.
+
+### Resultados
+
+- Cada caso imprime una línea en la consola, `[PASA]` o `[FALLA]` con su ID, nombre, duración y el motivo del fallo, y al final un resumen con el total
+- Al terminar cada caso, pase o falle, se guarda una captura en `tests/Recall.E2E/Reports/<fecha-hora>/screenshots/<ID>.png`; la carpeta `Reports/` no se sube al repositorio
+- El código de salida es `0` si todos los casos pasan y `1` si alguno falla o la app no responde
+
 ## Arquitectura
 
 El backend usa capas ligeras con la dependencia siempre hacia adentro:
@@ -173,6 +215,7 @@ El frontend vive en `frontend/`, separado del backend, y solo se comunica con la
 recall-selenium/
 ├── backend/     API en capas (Api, Application, Domain, Infrastructure)
 ├── frontend/    Archivos estáticos que sirve la API
+├── tests/       Recall.E2E, pruebas de punta a punta con Selenium
 ├── scripts/     seed.ps1, datos de prueba
 └── http/        Peticiones de ejemplo para REST Client
 ```
@@ -234,6 +277,25 @@ frontend/
     ├── decks.js          Pantalla de mazos
     ├── deck.js           Pantalla de tarjetas
     └── study.js          Pantalla de repaso
+```
+
+</details>
+
+<details>
+<summary><b>Estructura de las pruebas</b></summary>
+
+```
+tests/Recall.E2E/
+├── Program.cs          Argumentos, comprobación previa, ejecución, resumen y código de salida
+├── Framework/
+│   ├── Model/          TestCase y TestResult
+│   ├── Checks/         Aserciones propias
+│   ├── Config/         Argumentos, configuración y creación del navegador
+│   ├── Execution/      Contexto de cada caso y ejecutor con captura automática
+│   └── Data/           Cliente de la API y datos únicos de prueba
+├── Pages/              Page objects de cada pantalla y de los diálogos
+├── Cases/              Casos agrupados por historia
+└── Reports/            Capturas de cada ejecución, ignorada por git
 ```
 
 </details>
