@@ -24,7 +24,6 @@ public static class ReportWriter
         pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; }
         tr.failed td { background: #fff5f5; }
         .thumb { width: 160px; border: 1px solid #cbd2d9; border-radius: 4px; display: block; }
-        footer { color: #52606d; font-size: 13px; margin-top: 8px; }
         .index { margin-bottom: 24px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .index a { padding: 2px 10px; border-radius: 999px; background: #fff; border: 1px solid #cbd2d9; color: #1f2933; text-decoration: none; font-size: 13px; }
         .index a.has-fail { border-color: #e03131; color: #e03131; }
@@ -81,9 +80,6 @@ public static class ReportWriter
         {
             AppendStory(html, story.Key, story.ToList());
         }
-
-        var captures = summary.Results.Count(r => r.ScreenshotPath is not null);
-        html.AppendLine($"<footer>Capturas: {captures} · Generado por Recall.E2E sin frameworks de pruebas</footer>");
 
         html.AppendLine("</body>");
         html.AppendLine("</html>");
