@@ -1,11 +1,35 @@
 # REST Client
+# Cada tanda registra usuarios nuevos con la hora en el nombre, asi se puede repetir sin borrar recall.db
 
 @baseUrl = http://localhost:5080
+
+###
+# registrar usuario, 201 con token
+# @name registerA
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "cardsA{{$timestamp}}", "password": "clave1234" }
+
+###
+@tokenA = {{registerA.response.body.token}}
+
+###
+# registrar usuario, 201 con token
+# @name registerB
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "cardsB{{$timestamp}}", "password": "clave1234" }
+
+###
+@tokenB = {{registerB.response.body.token}}
 
 ###
 # crear mazo para las tarjetas, 201
 # @name createDeck
 POST {{baseUrl}}/api/decks
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "name": "Ingles basico", "description": "Vocabulario" }
@@ -17,6 +41,7 @@ Content-Type: application/json
 # crear tarjeta con textos recortados, 201
 # @name createCard
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "  Casa  ", "answer": "  House  " }
@@ -28,6 +53,7 @@ Content-Type: application/json
 # crear otra tarjeta, 201
 # @name createCard2
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Perro", "answer": "Dog" }
@@ -38,6 +64,7 @@ Content-Type: application/json
 ###
 # pregunta vacia, 400
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "", "answer": "House" }
@@ -45,6 +72,7 @@ Content-Type: application/json
 ###
 # pregunta en blanco, 400
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "   ", "answer": "House" }
@@ -52,6 +80,7 @@ Content-Type: application/json
 ###
 # respuesta vacia, 400
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Casa", "answer": "" }
@@ -59,6 +88,7 @@ Content-Type: application/json
 ###
 # respuesta en blanco, 400
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Casa", "answer": "   " }
@@ -66,6 +96,7 @@ Content-Type: application/json
 ###
 # sin pregunta, 400
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "answer": "House" }
@@ -73,6 +104,7 @@ Content-Type: application/json
 ###
 # sin respuesta, 400
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Casa" }
@@ -80,6 +112,7 @@ Content-Type: application/json
 ###
 # pregunta de 501 caracteres, 400
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "answer": "House" }
@@ -87,6 +120,7 @@ Content-Type: application/json
 ###
 # respuesta de 1001 caracteres, 400
 POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Casa", "answer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
@@ -94,6 +128,7 @@ Content-Type: application/json
 ###
 # crear tarjeta en mazo inexistente, 404
 POST {{baseUrl}}/api/decks/999/cards
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Casa", "answer": "House" }
@@ -101,26 +136,32 @@ Content-Type: application/json
 ###
 # listar tarjetas del mazo, 200
 GET {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenA}}
 
 ###
 # listar tarjetas de mazo inexistente, 404
 GET {{baseUrl}}/api/decks/999/cards
+Authorization: Bearer {{tokenA}}
 
 ###
 # el mazo muestra el cardCount, 200
 GET {{baseUrl}}/api/decks
+Authorization: Bearer {{tokenA}}
 
 ###
 # obtener tarjeta, 200
 GET {{baseUrl}}/api/cards/{{cardId}}
+Authorization: Bearer {{tokenA}}
 
 ###
 # tarjeta inexistente, 404
 GET {{baseUrl}}/api/cards/999
+Authorization: Bearer {{tokenA}}
 
 ###
 # editar tarjeta, 200
 PUT {{baseUrl}}/api/cards/{{cardId}}
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "  Hogar  ", "answer": "Home" }
@@ -128,6 +169,7 @@ Content-Type: application/json
 ###
 # editar tarjeta inexistente, 404
 PUT {{baseUrl}}/api/cards/999
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "X", "answer": "Y" }
@@ -135,6 +177,7 @@ Content-Type: application/json
 ###
 # editar con pregunta vacia, 400
 PUT {{baseUrl}}/api/cards/{{cardId}}
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "", "answer": "Home" }
@@ -142,22 +185,62 @@ Content-Type: application/json
 ###
 # editar con respuesta en blanco, 400
 PUT {{baseUrl}}/api/cards/{{cardId}}
+Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 { "question": "Hogar", "answer": "   " }
 
 ###
+# listar tarjetas sin token, 401
+GET {{baseUrl}}/api/decks/{{deckId}}/cards
+
+###
+# otro usuario no lista las tarjetas del mazo, 404
+GET {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenB}}
+
+###
+# otro usuario no agrega tarjetas al mazo, 404
+POST {{baseUrl}}/api/decks/{{deckId}}/cards
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{ "question": "Intruso", "answer": "Intruder" }
+
+###
+# otro usuario no abre la tarjeta, 404
+GET {{baseUrl}}/api/cards/{{cardId}}
+Authorization: Bearer {{tokenB}}
+
+###
+# otro usuario no edita la tarjeta, 404
+PUT {{baseUrl}}/api/cards/{{cardId}}
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{ "question": "X", "answer": "Y" }
+
+###
+# otro usuario no elimina la tarjeta, 404
+DELETE {{baseUrl}}/api/cards/{{cardId}}
+Authorization: Bearer {{tokenB}}
+
+###
 # eliminar tarjeta, 204
 DELETE {{baseUrl}}/api/cards/{{cardId}}
+Authorization: Bearer {{tokenA}}
 
 ###
 # eliminar tarjeta otra vez, 404
 DELETE {{baseUrl}}/api/cards/{{cardId}}
+Authorization: Bearer {{tokenA}}
 
 ###
 # eliminar el mazo con tarjetas, 204
 DELETE {{baseUrl}}/api/decks/{{deckId}}
+Authorization: Bearer {{tokenA}}
 
 ###
 # la otra tarjeta ya no existe por la cascada, 404
 GET {{baseUrl}}/api/cards/{{cardId2}}
+Authorization: Bearer {{tokenA}}
