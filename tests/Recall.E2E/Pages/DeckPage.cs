@@ -27,12 +27,12 @@ public class DeckPage(IWebDriver driver, TestSettings settings) : BasePage(drive
     public string CountBadgeText => TextOf("count-badge");
 
     public IReadOnlyList<string> Questions =>
-        CardItems(Driver).Select(card => TextContent(card, "[data-q]")).ToList();
+        Stable(() => (IReadOnlyList<string>)CardItems(Driver).Select(card => TextContent(card, "[data-q]")).ToList());
 
     public bool HasCard(string question) => FindCard(question) is not null;
 
     // La respuesta esta en el DOM aunque la cara este girada, por eso se lee sin voltear
-    public string AnswerOf(string question) => TextContent(RequireCard(question), "[data-a]");
+    public string AnswerOf(string question) => Stable(() => TextContent(RequireCard(question), "[data-a]"));
 
     public bool IsEmptyStateVisible => IsVisible("empty");
 
@@ -45,19 +45,19 @@ public class DeckPage(IWebDriver driver, TestSettings settings) : BasePage(drive
     public CardFormDialog NewCard()
     {
         WaitLoaded();
-        Click("new-card");
+        Click(IsVisible("new-card") ? "new-card" : "empty-new");
         return new CardFormDialog(Driver, Settings).WaitOpen();
     }
 
     public CardFormDialog EditCard(string question)
     {
-        RequireCard(question).FindElement(By.CssSelector("[data-action='edit']")).Click();
+        Stable(() => RequireCard(question).FindElement(By.CssSelector("[data-action='edit']")).Click());
         return new CardFormDialog(Driver, Settings).WaitOpen();
     }
 
     public ConfirmDialog DeleteCard(string question)
     {
-        RequireCard(question).FindElement(By.CssSelector("[data-action='delete']")).Click();
+        Stable(() => RequireCard(question).FindElement(By.CssSelector("[data-action='delete']")).Click());
         return new ConfirmDialog(Driver, Settings).WaitOpen();
     }
 

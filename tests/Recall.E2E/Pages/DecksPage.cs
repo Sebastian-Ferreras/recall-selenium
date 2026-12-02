@@ -23,11 +23,11 @@ public class DecksPage(IWebDriver driver, TestSettings settings) : BasePage(driv
     }
 
     public IReadOnlyList<string> DeckNames =>
-        DeckCards(Driver).Select(NameOf).ToList();
+        Stable(() => (IReadOnlyList<string>)DeckCards(Driver).Select(NameOf).ToList());
 
     public bool HasDeck(string name) => FindCard(name) is not null;
 
-    public string CardCountText(string name) => TextContent(RequireCard(name), "[data-count]");
+    public string CardCountText(string name) => Stable(() => TextContent(RequireCard(name), "[data-count]"));
 
     public bool IsEmptyStateVisible => IsVisible("empty");
 
@@ -44,19 +44,19 @@ public class DecksPage(IWebDriver driver, TestSettings settings) : BasePage(driv
 
     public DeckFormDialog Edit(string name)
     {
-        RequireCard(name).FindElement(By.CssSelector("[data-action='edit']")).Click();
+        Stable(() => RequireCard(name).FindElement(By.CssSelector("[data-action='edit']")).Click());
         return new DeckFormDialog(Driver, Settings).WaitOpen();
     }
 
     public ConfirmDialog Delete(string name)
     {
-        RequireCard(name).FindElement(By.CssSelector("[data-action='delete']")).Click();
+        Stable(() => RequireCard(name).FindElement(By.CssSelector("[data-action='delete']")).Click());
         return new ConfirmDialog(Driver, Settings).WaitOpen();
     }
 
     public DeckPage OpenDeck(string name)
     {
-        RequireCard(name).FindElement(By.CssSelector("[data-link]")).Click();
+        Stable(() => RequireCard(name).FindElement(By.CssSelector("[data-link]")).Click());
         WaitForPath("/deck.html");
         return new DeckPage(Driver, Settings).WaitLoaded();
     }

@@ -8,9 +8,37 @@ public abstract class BasePage(IWebDriver driver, TestSettings settings)
 {
     protected IWebDriver Driver { get; } = driver;
     protected TestSettings Settings { get; } = settings;
-    protected WebDriverWait Wait { get; } = new(driver, settings.DefaultWait);
+    protected WebDriverWait Wait { get; } = CreateWait(driver, settings);
 
     public string CurrentPath => new Uri(Driver.Url).AbsolutePath;
+
+    // La lista se vuelve a pintar entera al guardar, y un elemento leido antes queda obsoleto
+    protected T Stable<T>(Func<T> read) where T : class =>
+        Wait.Until(_ =>
+        {
+            try
+            {
+                return read();
+            }
+            catch (StaleElementReferenceException)
+            {
+                return null;
+            }
+        })!;
+
+    protected void Stable(Action action) =>
+        Stable(() =>
+        {
+            action();
+            return new object();
+        });
+
+    private static WebDriverWait CreateWait(IWebDriver driver, TestSettings settings)
+    {
+        var wait = new WebDriverWait(driver, settings.DefaultWait);
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
+        return wait;
+    }
 
     protected void Open(string path) => Driver.Navigate().GoToUrl(Settings.BaseUrl + path);
 
