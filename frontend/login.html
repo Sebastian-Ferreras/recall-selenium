@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recall - Iniciar sesion</title>
+    <script src="/js/themeInit.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/css/brand.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <script src="/js/tailwindTheme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="min-h-screen bg-canvas font-sans text-content antialiased">
+    <main id="app" class="mx-auto flex min-h-screen max-w-md items-center px-4 py-10 sm:px-6">
+      <div class="relative w-full pb-[92px]">
+        <form id="auth-form" class="card lift-soft w-full space-y-2 p-6" novalidate>
+          <div class="relative flex justify-center">
+            <img class="h-16 dark:hidden" src="/assets/logo-horizontal.svg" alt="Recall" />
+            <img class="hidden h-16 dark:block" src="/assets/logo-horizontal-dark.svg" alt="Recall" />
+            <button id="theme-toggle" class="btn btn-ghost absolute -right-2 top-1/2 -translate-y-1/2" type="button" aria-label="Cambiar a modo oscuro">
+              <svg class="icon size-5" aria-hidden="true"><use href="/assets/icons.svg#i-moon" /></svg>
+            </button>
+          </div>
+          <h1 class="pb-1 text-lg font-semibold tracking-tight">Iniciar sesion</h1>
+          <div class="space-y-2.5">
+            <label for="username" class="text-sm font-medium">Usuario</label>
+            <input id="username" class="field" autocomplete="username" aria-describedby="username-error" />
+            <div class="-mt-1.5 min-h-4">
+              <p id="username-error" hidden class="flex items-start gap-1.5 text-sm/4 text-danger">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
+              </p>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            <label for="password" class="text-sm font-medium">Contraseña</label>
+            <input id="password" class="field" type="password" autocomplete="current-password" aria-describedby="password-error" />
+            <div class="-mt-1.5 min-h-4">
+              <p id="password-error" hidden class="flex items-start gap-1.5 text-sm/4 text-danger">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
+              </p>
+            </div>
+          </div>
+          <button id="auth-submit" type="submit" class="btn btn-primary mt-3 w-full">Iniciar sesion</button>
+          <p class="border-t border-line pt-5 text-center text-sm text-content-muted">
+            ¿No tienes cuenta?
+            <a id="to-register" href="/register.html" class="font-medium text-content underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Crear cuenta</a>
+          </p>
+        </form>
+        <p id="form-error" hidden role="alert" class="absolute inset-x-0 bottom-full mb-4 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
+          <svg class="icon mt-0.5 flex-none" aria-hidden="true"><use href="/assets/icons.svg#i-alert" /></svg><span></span>
+        </p>
+      </div>
+    </main>
+
+    <script type="module">
+      import { initThemeToggle } from "/js/theme.js";
+      import "/js/pageTransition.js";
+      import { initLoginPage } from "/js/login.js";
+
+      initThemeToggle(document.getElementById("theme-toggle"));
+      initLoginPage();
+    </script>
+  </body>
+</html>

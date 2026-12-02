@@ -5,6 +5,10 @@ function applyTheme(button, theme) {
   document.documentElement.dataset.theme = theme;
   button.querySelector("use").setAttribute("href", `/assets/icons.svg#${dark ? "i-sun" : "i-moon"}`);
   button.setAttribute("aria-label", dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+  const label = button.querySelector("[data-theme-label]");
+  if (label) {
+    label.textContent = dark ? "Modo claro" : "Modo oscuro";
+  }
 }
 
 export function initThemeToggle(button) {

@@ -7,34 +7,35 @@ namespace Recall.Application.Services;
 
 public class DeckService(IDeckRepository repository) : IDeckService
 {
-    public async Task<IReadOnlyList<DeckDto>> GetAllAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<DeckDto>> GetAllAsync(int userId, CancellationToken ct = default)
     {
-        var decks = await repository.GetAllAsync(ct);
+        var decks = await repository.GetAllAsync(userId, ct);
         return decks.Select(d => d.ToDto()).ToList();
     }
 
-    public async Task<DeckDto?> GetByIdAsync(int id, CancellationToken ct = default)
+    public async Task<DeckDto?> GetByIdAsync(int id, int userId, CancellationToken ct = default)
     {
-        var deck = await repository.GetByIdAsync(id, ct);
+        var deck = await repository.GetByIdAsync(id, userId, ct);
         return deck?.ToDto();
     }
 
-    public async Task<DeckDto> CreateAsync(CreateDeckRequest request, CancellationToken ct = default)
+    public async Task<DeckDto> CreateAsync(CreateDeckRequest request, int userId, CancellationToken ct = default)
     {
         var deck = new Deck
         {
             Name = request.Name.Trim(),
             Description = NormalizeDescription(request.Description),
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            UserId = userId
         };
 
         await repository.AddAsync(deck, ct);
         return deck.ToDto();
     }
 
-    public async Task<DeckDto?> UpdateAsync(int id, UpdateDeckRequest request, CancellationToken ct = default)
+    public async Task<DeckDto?> UpdateAsync(int id, UpdateDeckRequest request, int userId, CancellationToken ct = default)
     {
-        var deck = await repository.GetByIdAsync(id, ct);
+        var deck = await repository.GetByIdAsync(id, userId, ct);
         if (deck is null)
         {
             return null;
@@ -47,9 +48,9 @@ public class DeckService(IDeckRepository repository) : IDeckService
         return deck.ToDto();
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
+    public async Task<bool> DeleteAsync(int id, int userId, CancellationToken ct = default)
     {
-        var deck = await repository.GetByIdAsync(id, ct);
+        var deck = await repository.GetByIdAsync(id, userId, ct);
         if (deck is null)
         {
             return false;

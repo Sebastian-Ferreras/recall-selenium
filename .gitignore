@@ -25,3 +25,6 @@ appsettings.Development.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# Pruebas E2E
+tests/Recall.E2E/Reports/
