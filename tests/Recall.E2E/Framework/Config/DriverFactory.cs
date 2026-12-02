@@ -1,7 +1,7 @@
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 
-namespace Recall.E2E.Framework;
+namespace Recall.E2E.Framework.Config;
 
 public static class DriverFactory
 {

@@ -1,4 +1,6 @@
-namespace Recall.E2E.Framework;
+using Recall.E2E.Framework.Execution;
+
+namespace Recall.E2E.Framework.Model;
 
 public enum TestType
 {

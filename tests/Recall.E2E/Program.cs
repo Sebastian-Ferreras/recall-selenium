@@ -1,4 +1,6 @@
-using Recall.E2E.Framework;
+using Recall.E2E.Framework.Config;
+using Recall.E2E.Framework.Execution;
+using Recall.E2E.Framework.Model;
 
 if (!RunOptions.TryParse(args, out var options, out var error))
 {

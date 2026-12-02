@@ -1,8 +1,11 @@
 using System.Diagnostics;
 using System.Globalization;
 using OpenQA.Selenium;
+using Recall.E2E.Framework.Checks;
+using Recall.E2E.Framework.Config;
+using Recall.E2E.Framework.Model;
 
-namespace Recall.E2E.Framework;
+namespace Recall.E2E.Framework.Execution;
 
 public class TestRunner(TestSettings settings)
 {

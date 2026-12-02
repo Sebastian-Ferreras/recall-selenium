@@ -1,4 +1,4 @@
-namespace Recall.E2E.Framework;
+namespace Recall.E2E.Framework.Checks;
 
 public class CheckFailedException(string message) : Exception(message);
 

@@ -1,4 +1,4 @@
-namespace Recall.E2E.Framework;
+namespace Recall.E2E.Framework.Config;
 
 public class RunOptions
 {
