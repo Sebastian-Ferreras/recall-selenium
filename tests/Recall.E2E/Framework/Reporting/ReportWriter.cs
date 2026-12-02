@@ -22,6 +22,13 @@ public static class ReportWriter
         .pass { background: #2f9e44; }
         .fail { background: #e03131; }
         pre { margin: 0; white-space: pre-wrap; font-size: 12px; }
+        .index { margin-bottom: 24px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .index a { padding: 2px 10px; border-radius: 999px; background: #fff; border: 1px solid #cbd2d9; color: #1f2933; text-decoration: none; font-size: 13px; }
+        .index a.has-fail { border-color: #e03131; color: #e03131; }
+        section { margin-bottom: 28px; }
+        h2 { font-size: 18px; margin: 0 0 8px; }
+        .subtotal { font-size: 14px; font-weight: 600; margin-left: 8px; color: #2f9e44; }
+        .subtotal.has-fail { color: #e03131; }
         """;
 
     public static string Write(RunSummary summary, string runFolder)
@@ -57,19 +64,43 @@ public static class ReportWriter
         AppendCard(html, summary.PassRate.ToString("F0", CultureInfo.InvariantCulture) + "%", "Éxito");
         html.AppendLine("</div>");
 
+        var stories = summary.Results.GroupBy(r => r.Case.Story).ToList();
+
+        html.AppendLine("<nav class=\"index\">Historias:");
+        foreach (var story in stories)
+        {
+            var hasFail = story.Any(r => !r.Passed);
+            html.AppendLine($"<a href=\"#{Anchor(story.Key)}\"{(hasFail ? " class=\"has-fail\"" : "")}>{Encode(story.Key)}</a>");
+        }
+        html.AppendLine("</nav>");
+
+        foreach (var story in stories)
+        {
+            AppendStory(html, story.Key, story.ToList());
+        }
+
+        html.AppendLine("</body>");
+        html.AppendLine("</html>");
+        return html.ToString();
+    }
+
+    private static void AppendStory(StringBuilder html, string story, List<TestResult> results)
+    {
+        var passed = results.Count(r => r.Passed);
+        var failClass = passed == results.Count ? "" : " has-fail";
+
+        html.AppendLine($"<section id=\"{Anchor(story)}\">");
+        html.AppendLine($"<h2>{Encode(story)}<span class=\"subtotal{failClass}\">{passed}/{results.Count} pasan</span></h2>");
         html.AppendLine("<table>");
-        html.AppendLine("<thead><tr><th>ID</th><th>Historia</th><th>Tipo</th><th>Nombre</th><th>Duración (s)</th><th>Resultado</th><th>Error</th><th>Captura</th></tr></thead>");
+        html.AppendLine("<thead><tr><th>ID</th><th>Tipo</th><th>Nombre</th><th>Duración (s)</th><th>Resultado</th><th>Error</th><th>Captura</th></tr></thead>");
         html.AppendLine("<tbody>");
-        foreach (var result in summary.Results)
+        foreach (var result in results)
         {
             AppendRow(html, result);
         }
         html.AppendLine("</tbody>");
         html.AppendLine("</table>");
-
-        html.AppendLine("</body>");
-        html.AppendLine("</html>");
-        return html.ToString();
+        html.AppendLine("</section>");
     }
 
     private static void AppendCard(StringBuilder html, string value, string label) =>
@@ -87,7 +118,6 @@ public static class ReportWriter
 
         html.AppendLine("<tr>"
             + $"<td>{Encode(result.Case.Id)}</td>"
-            + $"<td>{Encode(result.Case.Story)}</td>"
             + $"<td>{Encode(result.Case.Type.Label())}</td>"
             + $"<td>{Encode(result.Case.Name)}</td>"
             + $"<td>{Seconds(result.Duration)}</td>"
@@ -96,6 +126,8 @@ public static class ReportWriter
             + $"<td>{screenshot}</td>"
             + "</tr>");
     }
+
+    private static string Anchor(string story) => Encode(story.ToLowerInvariant());
 
     private static string Seconds(TimeSpan duration) =>
         duration.TotalSeconds.ToString("F1", CultureInfo.InvariantCulture);
