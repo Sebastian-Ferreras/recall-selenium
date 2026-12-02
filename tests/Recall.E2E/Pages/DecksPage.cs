@@ -54,10 +54,11 @@ public class DecksPage(IWebDriver driver, TestSettings settings) : BasePage(driv
         return new ConfirmDialog(Driver, Settings).WaitOpen();
     }
 
-    public void OpenDeck(string name)
+    public DeckPage OpenDeck(string name)
     {
         RequireCard(name).FindElement(By.CssSelector("[data-link]")).Click();
         WaitForPath("/deck.html");
+        return new DeckPage(Driver, Settings).WaitLoaded();
     }
 
     public void WaitDeckGone(string name) => Wait.Until(_ => !HasDeck(name));
